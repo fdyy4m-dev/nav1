@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проект — NARRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="project-scope.js"></script>
+<style>
+.pj-main{margin-left:240px;padding:24px 32px 64px;max-width:1400px}
+.pj-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap}
+.pj-banner{height:190px;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--border);margin-bottom:18px}
+.pj-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.pj-banner .pj-banner-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:inherit}
+.pj-banner .pj-banner-empty svg{width:40px;height:40px;opacity:.35}
+.pj-banner-acts{position:absolute;top:12px;right:12px;display:flex;gap:8px;opacity:0;transition:opacity .2s}
+.pj-banner:hover .pj-banner-acts{opacity:1}
+.pj-banner-acts button{font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:18px;border:1px solid var(--border);background:rgba(250,247,242,.94);color:var(--carob);cursor:pointer}
+.pj-banner-acts button:hover{background:var(--matcha);color:var(--surface)}
+.pj-banner-acts button.danger{color:var(--danger)}
+.pj-banner-acts button.danger:hover{background:var(--danger);color:var(--surface)}
+.pj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.pj-head h1{font-size:36px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px;line-height:1.15}
+.pj-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pj-chip{font-size:11px;font-weight:600;padding:4px 11px;border-radius:12px}
+.pj-desc{color:var(--text-muted);font-size:14px;max-width:640px;line-height:1.6}
+.pj-continue{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pj-continue .hint{font-size:12px;color:var(--text-muted)}
+.pj-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.pj-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.pj-card>h3{font-size:21px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.pj-card>h3 .pj-cnt{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--text-muted);background:var(--bg);border-radius:10px;padding:2px 8px;margin-left:auto}
+.pj-empty{font-size:12.5px;color:var(--text-muted);padding:14px;background:var(--bg);border:1px dashed var(--border);border-radius:10px}
+.pj-recent{display:flex;flex-direction:column;gap:8px}
+.pj-recent-item{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg);border:1px solid var(--border-light);border-radius:11px}
+.pj-recent-ic{width:32px;height:32px;border-radius:9px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--matcha);flex-shrink:0}
+.pj-recent-ic svg{width:15px;height:15px}
+.pj-recent-info{flex:1;min-width:0}
+.pj-recent-name{font-size:13.5px;font-weight:600;color:var(--carob)}
+.pj-recent-time{font-size:11px;color:var(--text-muted)}
+.pj-activity{display:flex;flex-direction:column}
+.pj-act{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--border-light);font-size:13px}
+.pj-act:last-child{border-bottom:none}
+.pj-act-dot{width:8px;height:8px;border-radius:50%;background:var(--matcha);flex-shrink:0;margin-top:5px}
+.pj-act-text{flex:1;color:var(--text)}
+.pj-act-time{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.pj-note{background:var(--bg);border:1px solid var(--border-light);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--text);margin-bottom:8px;position:relative;line-height:1.5}
+.pj-note-x{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--danger);cursor:pointer;padding:2px;display:flex;opacity:.6}
+.pj-note-x:hover{opacity:1}
+.pj-note-x svg{width:11px;height:11px}
+.pj-note-date{font-size:10px;color:var(--text-muted);margin-top:5px}
+.pj-addrow{display:flex;gap:8px;margin-top:10px}
+.pj-addrow input{flex:1;font-family:'Inter',sans-serif;font-size:13px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
+.pj-addrow input:focus{border-color:var(--matcha)}
+.pj-addrow button{flex-shrink:0}
+.pj-goal{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border-light);font-size:13px}
+.pj-goal:last-child{border-bottom:none}
+.pj-goal input[type=checkbox]{width:16px;height:16px;accent-color:var(--matcha);cursor:pointer;flex-shrink:0}
+.pj-goal span{flex:1}
+.pj-goal.done span{text-decoration:line-through;color:var(--text-muted)}
+.pj-goal-x{background:none;border:none;color:var(--danger);cursor:pointer;padding:2px;display:flex;opacity:.55}
+.pj-goal-x:hover{opacity:1}
+.pj-goal-x svg{width:11px;height:11px}
+.pj-progress{height:6px;background:var(--almond);border-radius:4px;overflow:hidden;margin-top:12px}
+.pj-progress i{display:block;height:100%;background:var(--matcha);border-radius:4px;transition:width .3s}
+.pj-progress-label{font-size:11px;color:var(--text-muted);margin-top:6px;text-align:right}
+.pj-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pj-quick a,.pj-quick button{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px;background:var(--bg);border:1px solid var(--border-light);border-radius:12px;text-decoration:none;color:var(--text);cursor:pointer;transition:all .15s;font-family:inherit;font-size:13px;font-weight:600;text-align:left}
+.pj-quick a:hover,.pj-quick button:hover{border-color:var(--matcha);background:var(--surface-alt)}
+.pj-quick .qic{width:34px;height:34px;border-radius:9px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--matcha)}
+.pj-quick .qic svg{width:16px;height:16px}
+.pj-quick .qsub{font-size:11px;font-weight:500;color:var(--text-muted)}
+.pj-quick .soon{border-style:dashed;color:var(--text-muted)}
+.pj-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--carob);color:var(--surface);padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:0 12px 32px rgba(58,51,40,.3);z-index:3000}
+@media(max-width:1024px){.pj-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.pj-main{margin-left:0;padding:16px}.pj-head h1{font-size:28px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <svg class="logo-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <span class="logo-text">NARRA</span>
+    </div>
+    <div class="nav-section">
+        <a href="index.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Главная</a>
+        <a href="projects.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Проекты</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Мир</div>
+        <a href="character.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Персонажи</a>
+        <a href="matrix.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>Матрица</a>
+        <a href="lore.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Лор</a>
+        <a href="locations.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Мир</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">История</div>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('События')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>События</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Арт и референсы')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Арт и референсы</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Система</div>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Настройки')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Помощь')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Помощь</a>
+    </div>
+    <div class="sidebar-template">
+        <div class="template-label">Новый шаблон</div>
+        <div class="template-title">для построения миров</div>
+        <div class="template-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </div>
+</aside>
+<script>
+(function(){
+    var page=location.pathname.split('/').pop()||'index.html';
+    if(page==='project.html')page='projects.html';
+    var links=document.querySelectorAll('.sidebar .nav-link');
+    for(var i=0;i<links.length;i++){
+        var href=links[i].getAttribute('href')||'';
+        links[i].classList.toggle('active',href===page);
+    }
+})();
+</script>
+<div class="pj-main">
+    <div class="pj-topbar">
+        <div class="breadcrumbs">
+            <a href="projects.html">Проекты</a><span class="sep">›</span>
+            <span class="current" id="crumb">Проект</span>
+        </div>
+        <div class="top-actions">
+            <button class="icon-btn" title="Поиск" data-ns-open="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+            <button class="icon-btn" title="Редактировать проект" onclick="openEditModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+            <div class="avatar-btn">АМ</div>
+        </div>
+    </div>
+
+    <div class="pj-banner" id="pjBanner"></div>
+
+    <div class="pj-head">
+        <div>
+            <div class="pj-chips" id="pjChips"></div>
+            <h1 id="pjName">Проект</h1>
+            <p class="pj-desc" id="pjDesc"></p>
+        </div>
+        <div class="pj-continue">
+            <button class="btn btn-primary" onclick="continueWork()">Продолжить работу</button>
+            <span class="hint" id="continueHint"></span>
+        </div>
+    </div>
+
+    <div class="pj-grid">
+        <div>
+            <div class="pj-card">
+                <h3>Недавно открытые материалы</h3>
+                <div id="recentBox"></div>
+            </div>
+            <div class="pj-card">
+                <h3>Последняя активность</h3>
+                <div id="activityBox"></div>
+            </div>
+        </div>
+        <aside>
+            <div class="pj-card">
+                <h3>Заметки проекта <span class="pj-cnt" id="notesCnt">0</span></h3>
+                <div id="notesBox"></div>
+                <div class="pj-addrow">
+                    <input id="noteInput" placeholder="Новая заметка..." onkeydown="if(event.key==='Enter'){event.preventDefault();addNote();}">
+                    <button class="btn btn-secondary" onclick="addNote()">Добавить</button>
+                </div>
+            </div>
+            <div class="pj-card">
+                <h3>Цели и задачи <span class="pj-cnt" id="goalsCnt">0</span></h3>
+                <div id="goalsBox"></div>
+                <div class="pj-progress"><i id="goalBar" style="width:0%"></i></div>
+                <div class="pj-progress-label" id="goalLabel">0 из 0 выполнено</div>
+                <div class="pj-addrow">
+                    <input id="goalInput" placeholder="Новая задача..." onkeydown="if(event.key==='Enter'){event.preventDefault();addGoal();}">
+                    <button class="btn btn-secondary" onclick="addGoal()">Добавить</button>
+                </div>
+            </div>
+            <div class="pj-card">
+                <h3>Быстрые переходы</h3>
+                <div class="pj-quick">
+                    <a href="#" onclick="event.preventDefault();goSection('characters')"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Персонажи<span class="qsub">Анкеты, арки, внешность</span></a>
+                    <a href="#" onclick="event.preventDefault();goSection('matrix')"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></span>Матрица<span class="qsub">Отношения и связи</span></a>
+                    <a href="#" onclick="event.preventDefault();goSection('lore')"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Лор<span class="qsub">База знаний мира</span></a>
+                    <a href="#" onclick="event.preventDefault();goSection('world')"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></span>Мир<span class="qsub">Карта и локации</span></a>
+                    <button class="soon" onclick="showComingSoon('События')"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>События<span class="qsub">Скоро</span></button>
+                    <button class="soon" onclick="showComingSoon('Арт и референсы')"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>Арт<span class="qsub">Скоро</span></button>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- МОДАЛКА РЕДАКТИРОВАНИЯ ПРОЕКТА -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal" style="max-width:560px">
+        <div class="modal-header"><h2>Редактировать проект</h2><button class="panel-close" onclick="closeModal('editModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="modal-field"><label class="modal-label">Название</label><input type="text" class="field-input" id="emName"></div>
+            <div class="modal-field"><label class="modal-label">Краткое описание</label><textarea class="field-input" id="emDesc" style="min-height:70px;resize:vertical"></textarea></div>
+            <div class="modal-field"><label class="modal-label">Обложка</label>
+                <div class="modal-image-upload" onclick="document.getElementById('emCoverFile').click()">
+                    <img id="emCoverPrev" style="display:none">
+                    <div class="upload-placeholder" id="emCoverPh">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Нажми, чтобы загрузить обложку</span>
+                    </div>
+                    <input type="file" id="emCoverFile" accept="image/*" style="display:none">
+                </div>
+                <button class="btn btn-danger" id="emCoverDel" style="display:none;margin-top:8px;padding:6px 14px;font-size:12px" onclick="emRemoveCover()">Удалить фото</button>
+            </div>
+            <div class="form-row">
+                <div class="modal-field"><label class="modal-label">Тип проекта</label>
+                    <select class="field-input" id="emType" onchange="emTypeChange()"></select>
+                </div>
+                <div class="modal-field"><label class="modal-label">Статус</label>
+                    <select class="field-input" id="emStatus" onchange="handleStatusSelect(this)"></select>
+                </div>
+            </div>
+            <div class="modal-field" id="emCustomWrap" style="display:none"><label class="modal-label">Название вашего типа</label><input type="text" class="field-input" id="emCustomType"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-danger" style="margin-right:auto" onclick="deleteThisProject()">Удалить проект</button>
+            <button class="btn btn-secondary" onclick="closeModal('editModal')">Отмена</button>
+            <button class="btn btn-primary" onclick="saveEdit()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="bannerFile" accept="image/*" style="display:none">
+
+<script>
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(p){return (p||'id')+'_'+Date.now()+'_'+Math.floor(Math.random()*99999);}
+function getLS(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function showComingSoon(n){alert('Раздел «'+n+'» находится в разработке.');}
+function openModalEl(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+document.querySelectorAll('.modal-overlay').forEach(function(ov){ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('active');});});
+
+var TYPE_META={
+    game:{name:'Видеоигра',color:'#809671'},
+    rpg:{name:'Настольная RPG',color:'#B3B792'},
+    dnd:{name:'D&D-кампания',color:'#D2AB80'},
+    interactive:{name:'Интерактивная история',color:'#A87B5C'},
+    novel:{name:'Роман / Серия',color:'#725C3A'},
+    world:{name:'Мир для будущих историй',color:'#8A9E7C'},
+    custom:{name:'Свой тип',color:'#9A9588'}
+};
+var STATUS_META={
+    'active':{name:'Активен',color:'#6B7F5E'},
+    'in-progress':{name:'В процессе',color:'#8A9E7C'},
+    'draft':{name:'Черновик',color:'#D2AB80'},
+    'completed':{name:'Завершён',color:'#4A5A40'},
+    'archived':{name:'Архив',color:'#9A9588'}
+};
+var SECTION_LABELS={characters:'Персонажи',matrix:'Матрица',lore:'Лор',world:'Мир'};
+var SECTION_PAGES={characters:'character.html',matrix:'matrix.html',lore:'lore.html',world:'locations.html'};
+var SECTION_ICONS={
+    characters:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    matrix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>',
+    lore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    world:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>'
+};
+var ICON_X='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+var ICON_IMG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+
+var project=null;
+var tempCover=null;
+
+function migrate(p){
+    p.desc=p.desc||'';
+    p.type=TYPE_META[p.type]?p.type:'world';
+    if(p.type==='custom'&&!p.customType)p.customType='';
+    p.status=p.status||'active';
+    p.image=p.image||null;
+    p.color=p.color||((TYPE_META[p.type]||TYPE_META.world).color);
+    p.favorite=!!p.favorite;
+    p.template=p.template||'blank';
+    p.lastSection=SECTION_LABELS[p.lastSection]?p.lastSection:(p.lastSection||null);
+    p.lastOpened=p.lastOpened||null;
+    p.createdAt=p.createdAt||Date.now();
+    p.updatedAt=p.updatedAt||Date.now();
+    if(!Array.isArray(p.notes))p.notes=[];
+    if(!Array.isArray(p.goals))p.goals=[];
+    if(!Array.isArray(p.activity))p.activity=[];
+    if(!Array.isArray(p.recent))p.recent=[];
+    return p;
+}
+function loadAll(){return getLS('narraProjects',[]).map(migrate);}
+function saveAll(list){
+    try{localStorage.setItem('narraProjects',JSON.stringify(list));}
+    catch(e){alert('Хранилище браузера переполнено. Удалите обложку проекта и попробуйте снова.');}
+}
+function typeName(p){return p.type==='custom'?(p.customType||'Свой тип'):TYPE_META[p.type].name;}
+function typeColor(p){return TYPE_META[p.type]?TYPE_META[p.type].color:'#9A9588';}
+function statusName(p){return STATUS_META[p.status]?STATUS_META[p.status].name:p.status;}
+function statusColor(p){return STATUS_META[p.status]?STATUS_META[p.status].color:'#9A9588';}
+function fmtWhen(ts){
+    if(!ts)return '';
+    var d=new Date(ts),now=new Date();
+    var hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    if(d.toDateString()===now.toDateString())return 'сегодня, '+hm;
+    if(new Date(now.getTime()-86400000).toDateString()===d.toDateString())return 'вчера, '+hm;
+    var m=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+    return d.getDate()+' '+m[d.getMonth()]+(d.getFullYear()!==now.getFullYear()?' '+d.getFullYear():'');
+}
+function persist(){saveAll(loadAll().map(function(x){return x.id===project.id?project:x;}));}
+function act(text){
+    project.activity.unshift({text:text,time:Date.now()});
+    if(project.activity.length>12)project.activity.length=12;
+}
+var toastTimer=null;
+function toast(msg){
+    var old=document.querySelector('.pj-toast');if(old)old.remove();
+    var t=document.createElement('div');t.className='pj-toast';t.textContent=msg;
+    document.body.appendChild(t);clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){t.remove();},3200);
+}
+
+/* ===== РЕНДЕР ===== */
+function renderPage(){
+    var p=project;
+    document.title=(p.name||'Проект')+' — NARRA';
+    document.getElementById('crumb').textContent=p.name||'Без названия';
+    /* баннер */
+    var col=p.color||'#809671';
+    var b=document.getElementById('pjBanner');
+    b.style.background='linear-gradient(135deg,'+col+'33,'+col+'0f)';
+    b.innerHTML=(p.image?'<img src="'+p.image+'" alt="">':'<div class="pj-banner-empty" style="color:'+col+'">'+ICON_IMG+'</div>')+
+        '<div class="pj-banner-acts">'+
+        '<button onclick="pickBanner()">Заменить фото</button>'+
+        (p.image?'<button class="danger" onclick="deleteBanner()">Удалить фото</button>':'')+
+        '</div>';
+    /* шапка */
+    document.getElementById('pjName').textContent=p.name||'Без названия';
+    document.getElementById('pjDesc').textContent=p.desc||'Добавьте описание в настройках проекта — одна-две фразы о сути истории.';
+    var tc=typeColor(p),sc=statusColor(p);
+    document.getElementById('pjChips').innerHTML=
+        '<span class="pj-chip" style="background:'+tc+'1f;color:'+tc+'">'+esc(typeName(p))+'</span>'+
+        '<span class="pj-chip" style="background:'+sc+'1f;color:'+sc+'">'+esc(statusName(p))+'</span>'+
+        (p.template&&p.template!=='blank'?'<span class="pj-chip" style="background:var(--almond);color:var(--carob)">Шаблон: '+esc({novel:'Структура романа',dnd:'Кампания D&D',world:'Библия мира',gdd:'Гейм-дизайн документ'}[p.template]||'')+'</span>':'');
+    var contSec=p.lastSection||'characters';
+    document.getElementById('continueHint').textContent='последний раздел: '+(SECTION_LABELS[p.lastSection]||'Персонажи');
+    /* недавние */
+    var rb=document.getElementById('recentBox');
+    if(!p.recent.length){
+        rb.innerHTML='<div class="pj-empty">Откройте любой раздел ниже — он появится здесь, чтобы вы могли продолжить с того же места.</div>';
+    }else{
+        var h='';
+        p.recent.forEach(function(r){
+            h+='<div class="pj-recent-item" onclick="goSection(\''+r.section+'\')" style="cursor:pointer">'+
+               '<span class="pj-recent-ic">'+(SECTION_ICONS[r.section]||SECTION_ICONS.characters)+'</span>'+
+               '<span class="pj-recent-info"><span class="pj-recent-name">'+esc(SECTION_LABELS[r.section]||r.section)+'</span><br><span class="pj-recent-time">'+fmtWhen(r.time)+'</span></span>'+
+               '</div>';
+        });
+        rb.innerHTML='<div class="pj-recent">'+h+'</div>';
+    }
+    /* активность */
+    var ab=document.getElementById('activityBox');
+    if(!p.activity.length){
+        ab.innerHTML='<div class="pj-empty">История действий появится по мере работы над проектом.</div>';
+    }else{
+        var h2='';
+        p.activity.forEach(function(a){
+            h2+='<div class="pj-act"><span class="pj-act-dot"></span><span class="pj-act-text">'+esc(a.text)+'</span><span class="pj-act-time">'+fmtWhen(a.time)+'</span></div>';
+        });
+        ab.innerHTML=h2;
+    }
+    /* заметки */
+    document.getElementById('notesCnt').textContent=p.notes.length;
+    var nb=document.getElementById('notesBox');
+    if(!p.notes.length)nb.innerHTML='<div class="pj-empty">Идеи, детали и напоминания — всё, что не должно потеряться.</div>';
+    else{
+        var h3='';
+        p.notes.forEach(function(n,i){
+            h3+='<div class="pj-note">'+esc(n.text)+'<button class="pj-note-x" title="Удалить заметку" onclick="removeNote('+i+')">'+ICON_X+'</button><div class="pj-note-date">'+fmtWhen(n.time)+'</div></div>';
+        });
+        nb.innerHTML=h3;
+    }
+    /* цели */
+    var done=0;
+    p.goals.forEach(function(g){if(g.done)done++;});
+    document.getElementById('goalsCnt').textContent=done+'/'+p.goals.length;
+    var gb=document.getElementById('goalsBox');
+    if(!p.goals.length)gb.innerHTML='<div class="pj-empty">Разбейте работу над историей на конкретные шаги.</div>';
+    else{
+        var h4='';
+        p.goals.forEach(function(g,i){
+            h4+='<label class="pj-goal'+(g.done?' done':'')+'"><input type="checkbox"'+(g.done?' checked':'')+' onchange="toggleGoal('+i+')"><span>'+esc(g.text)+'</span><button class="pj-goal-x" title="Удалить задачу" onclick="event.preventDefault();removeGoal('+i+')">'+ICON_X+'</button></label>';
+        });
+        gb.innerHTML=h4;
+    }
+    var pct=p.goals.length?Math.round(done/p.goals.length*100):0;
+    document.getElementById('goalBar').style.width=pct+'%';
+    document.getElementById('goalLabel').textContent=done+' из '+p.goals.length+' выполнено';
+}
+function continueWork(){goSection(project.lastSection||'characters');}
+
+/* ===== ПЕРЕХОДЫ ===== */
+function goSection(id){
+    if(!SECTION_PAGES[id])return;
+    var now=Date.now();
+    project.lastSection=id;
+    project.recent=project.recent.filter(function(r){return r.section!==id;});
+    project.recent.unshift({section:id,time:now});
+    if(project.recent.length>6)project.recent.length=6;
+    act('Открыт раздел «'+SECTION_LABELS[id]+'»');
+    project.lastOpened=now;
+    persist();
+    setLS('narraActiveProject',project.id);
+    window.location.href=SECTION_PAGES[id];
+}
+
+/* ===== ЗАМЕТКИ ===== */
+function addNote(){
+    var inp=document.getElementById('noteInput');
+    var v=inp.value.trim();
+    if(!v)return;
+    project.notes.unshift({text:v,time:Date.now()});
+    act('Добавлена заметка');
+    inp.value='';
+    persist();renderPage();
+}
+function removeNote(i){
+    if(!confirm('Удалить заметку?'))return;
+    project.notes.splice(i,1);
+    persist();renderPage();
+}
+
+/* ===== ЦЕЛИ ===== */
+function addGoal(){
+    var inp=document.getElementById('goalInput');
+    var v=inp.value.trim();
+    if(!v)return;
+    project.goals.push({text:v,done:false});
+    act('Добавлена задача: '+v);
+    inp.value='';
+    persist();renderPage();
+}
+function toggleGoal(i){
+    var g=project.goals[i];if(!g)return;
+    g.done=!g.done;
+    if(g.done)act('Задача выполнена: '+g.text);
+    persist();renderPage();
+}
+function removeGoal(i){
+    project.goals.splice(i,1);
+    persist();renderPage();
+}
+
+/* ===== ОБЛОЖКА ===== */
+function readCover(file,cb){
+    var r=new FileReader();
+    r.onload=function(e){
+        var img=new Image();
+        img.onload=function(){
+            var max=1280,w=img.width,h=img.height;
+            if(w>max||h>max){if(w>h){h=h*max/w;w=max;}else{w=w*max/h;h=max;}}
+            var c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);
+            c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+            cb(c.toDataURL('image/jpeg',0.85));
+        };
+        img.onerror=function(){cb(e.target.result);};
+        img.src=e.target.result;
+    };
+    r.readAsDataURL(file);
+}
+function pickBanner(){document.getElementById('bannerFile').click();}
+document.getElementById('bannerFile').addEventListener('change',function(){
+    var f=this.files[0];this.value='';
+    if(!f)return;
+    readCover(f,function(d){
+        project.image=d;project.updatedAt=Date.now();
+        act('Обложка проекта обновлена');
+        persist();renderPage();toast('Обложка обновлена');
+    });
+});
+function deleteBanner(){
+    if(!project.image)return;
+    if(!confirm('Удалить фото обложки?'))return;
+    project.image=null;project.updatedAt=Date.now();
+    act('Обложка проекта удалена');
+    persist();renderPage();toast('Фото удалено');
+}
+
+/* ===== МОДАЛКА РЕДАКТИРОВАНИЯ ===== */
+function typeOptionsHTML(cur){
+    var h='';
+    Object.keys(TYPE_META).forEach(function(k){
+        var nm=k==='custom'?'Собственный тип':TYPE_META[k].name;
+        h+='<option value="'+k+'"'+(cur===k?' selected':'')+'>'+nm+'</option>';
+    });
+    return h;
+}
+function statusOptionsHTML(cur){
+    var h='';
+    Object.keys(STATUS_META).forEach(function(k){
+        h+='<option value="'+k+'"'+(cur===k?' selected':'')+'>'+STATUS_META[k].name+'</option>';
+    });
+    if(cur&&!STATUS_META[cur])h+='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>';
+    h+='<option value="__other__">Другой статус…</option>';
+    return h;
+}
+function handleStatusSelect(sel){
+    if(sel.value!=='__other__')return;
+    var n=prompt('Название статуса:');
+    if(n&&n.trim()){
+        n=n.trim();
+        var o=document.createElement('option');
+        o.value=n;o.textContent=n;
+        sel.insertBefore(o,sel.querySelector('option[value="__other__"]'));
+        sel.value=n;
+    }else{
+        sel.value='active';
+    }
+}
+function emTypeChange(){
+    var isCustom=document.getElementById('emType').value==='custom';
+    document.getElementById('emCustomWrap').style.display=isCustom?'flex':'none';
+}
+document.getElementById('emCoverFile').addEventListener('change',function(){
+    var f=this.files[0];this.value='';
+    if(!f)return;
+    readCover(f,function(d){
+        tempCover=d;
+        document.getElementById('emCoverPrev').src=d;
+        document.getElementById('emCoverPrev').style.display='block';
+        document.getElementById('emCoverPh').style.display='none';
+        document.getElementById('emCoverDel').style.display='inline-flex';
+    });
+});
+function emRemoveCover(){
+    tempCover=null;
+    document.getElementById('emCoverPrev').style.display='none';
+    document.getElementById('emCoverPh').style.display='flex';
+    document.getElementById('emCoverDel').style.display='none';
+}
+function openEditModal(){
+    tempCover=project.image;
+    document.getElementById('emName').value=project.name||'';
+    document.getElementById('emDesc').value=project.desc||'';
+    document.getElementById('emType').innerHTML=typeOptionsHTML(project.type);
+    document.getElementById('emCustomWrap').style.display=project.type==='custom'?'flex':'none';
+    document.getElementById('emCustomType').value=project.customType||'';
+    document.getElementById('emStatus').innerHTML=statusOptionsHTML(project.status);
+    if(project.image){
+        document.getElementById('emCoverPrev').src=project.image;
+        document.getElementById('emCoverPrev').style.display='block';
+        document.getElementById('emCoverPh').style.display='none';
+        document.getElementById('emCoverDel').style.display='inline-flex';
+    }else{
+        document.getElementById('emCoverPrev').style.display='none';
+        document.getElementById('emCoverPh').style.display='flex';
+        document.getElementById('emCoverDel').style.display='none';
+    }
+    openModalEl('editModal');
+    setTimeout(function(){document.getElementById('emName').focus();},80);
+}
+function saveEdit(){
+    var name=document.getElementById('emName').value.trim();
+    if(!name){alert('Введите название проекта');return;}
+    var type=document.getElementById('emType').value;
+    var customType='';
+    if(type==='custom'){
+        customType=document.getElementById('emCustomType').value.trim();
+        if(!customType){alert('Укажите название собственного типа');return;}
+    }
+    var status=document.getElementById('emStatus').value;
+    if(status==='__other__')status='active';
+    project.name=name;
+    project.desc=document.getElementById('emDesc').value.trim();
+    project.type=type;project.customType=customType;project.status=status;
+    project.image=tempCover;
+    project.updatedAt=Date.now();
+    persist();closeModal('editModal');renderPage();
+    toast('Проект сохранён');
+}
+function deleteThisProject(){
+    if(!confirm('Удалить проект «'+(project.name||'Без названия')+'»?\n\nЗаметки, цели и история будут потеряны. Это действие нельзя отменить.'))return;
+    var list=loadAll().filter(function(x){return x.id!==project.id;});
+    saveAll(list);
+    try{localStorage.removeItem('narraActiveProject');}catch(e){}
+    window.location.href='projects.html';
+}
+
+/* ===== СТАРТ ===== */
+(function init(){
+    var params=new URLSearchParams(window.location.search);
+    var id=params.get('p')||getLS('narraActiveProject',null);
+    var list=loadAll();
+    project=null;
+    for(var i=0;i<list.length;i++)if(list[i].id===id){project=list[i];break;}
+    if(!project){
+        alert('Проект не найден. Возможно, он был удалён.');
+        window.location.href='projects.html';
+        return;
+    }
+    project.lastOpened=Date.now();
+    persist();
+    setLS('narraActiveProject',project.id);
+    renderPage();
+})();
+</script>
+<script src="search.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

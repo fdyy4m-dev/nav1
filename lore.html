@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лор — NARRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="project-scope.js"></script>
+<style>
+.lore-main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+.lore-topbar{background:var(--bg);padding:20px 32px 0}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.lore-head{padding:0 32px 18px;background:var(--bg)}
+.lore-head h1{font-size:40px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+.lore-head p{color:var(--text-muted);font-size:14px;max-width:560px;margin-bottom:18px}
+.lore-tabs{display:flex;gap:4px;overflow-x:auto;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.lore-tab{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border:none;background:transparent;color:var(--text-muted);border-radius:10px;cursor:pointer;white-space:nowrap;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.lore-tab svg{width:14px;height:14px}
+.lore-tab:hover{color:var(--carob);background:var(--bg)}
+.lore-tab.active{background:var(--matcha);color:var(--surface)}
+.lore-body{flex:1;padding:24px 32px 48px}
+.lore-mode{display:none}
+.lore-mode.active{display:block}
+.lib-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+.cat-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 12px}
+.cat-head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px}
+.cat-head h3{font-size:19px}
+.cat-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s;position:relative}
+.cat-item:hover{background:var(--bg)}
+.cat-item.active{background:var(--almond)}
+.cat-ic{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.cat-name{flex:1;font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:20px}
+.cat-count{font-size:11px;color:var(--text-muted)}
+.cat-del{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:6px;border:none;background:var(--surface);color:var(--danger);cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.cat-item:hover .cat-del{display:flex}
+.cat-del:hover{background:var(--danger);color:var(--surface)}
+.cat-del svg{width:11px;height:11px}
+.ent-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.ent-search{position:relative;flex:1;max-width:380px}
+.ent-search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:24px;background:var(--surface);font-family:'Inter',sans-serif;font-size:13px;color:var(--text);outline:none}
+.ent-search input:focus{border-color:var(--matcha)}
+.ent-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text-muted)}
+.view-toggle{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:3px}
+.view-btn{width:30px;height:28px;border:none;background:transparent;border-radius:7px;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.view-btn.active{background:var(--almond);color:var(--carob)}
+.view-btn svg{width:14px;height:14px}
+.ent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.ent-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s}
+.ent-card:hover{border-color:var(--matcha);box-shadow:0 6px 18px var(--shadow);transform:translateY(-2px)}
+.ent-card-head{height:84px;display:flex;align-items:center;justify-content:center;position:relative}
+.ent-card-ic{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700}
+.canon-badge{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
+.ent-card-head .canon-badge{position:absolute;top:8px;right:8px}
+.lg-canon{color:var(--matcha)}.lg-draft{color:var(--chai)}.lg-alt{color:var(--text-muted)}.lg-review{color:var(--carob)}.lg-contradiction{color:var(--danger)}
+.ent-card-body{padding:14px 16px}
+.ent-cat{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px}
+.ent-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--carob);margin-bottom:5px;line-height:1.25}
+.ent-desc{font-size:12px;color:var(--text-muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ent-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-light);margin-top:10px;padding-top:8px}
+.ent-list{display:flex;flex-direction:column;gap:6px}
+.ent-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all .15s}
+.ent-row:hover{border-color:var(--matcha);background:var(--bg)}
+.ent-row-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:16px;flex-shrink:0}
+.ent-row-info{flex:1;min-width:0}
+.ent-row-title{font-size:14px;font-weight:600;color:var(--carob)}
+.ent-row-meta{font-size:11.5px;color:var(--text-muted)}
+.empty-block{text-align:center;padding:56px 20px;background:var(--surface);border:1px dashed var(--border);border-radius:16px}
+.empty-ic{width:64px;height:64px;border-radius:16px;background:var(--almond);color:var(--carob);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.empty-ic svg{width:28px;height:28px}
+.empty-block h3{font-size:20px;margin-bottom:8px}
+.empty-block p{font-size:13px;color:var(--text-muted);max-width:420px;margin:0 auto 18px}
+.empty-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tl-wrap{max-width:860px}
+.tl-section{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin:18px 0 10px}
+.tl-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.tl-info{flex:1;min-width:0}
+.tl-info h4{font-size:16px;margin-bottom:3px}
+.tl-meta{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.tl-info p{font-size:13px;color:var(--text);line-height:1.5}
+.tl-acts{display:flex;gap:6px;flex-shrink:0}
+.mini-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--carob);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0}
+.mini-btn:hover{border-color:var(--matcha);background:var(--almond)}
+.mini-btn.danger{color:var(--danger)}
+.mini-btn.danger:hover{background:var(--danger);border-color:var(--danger);color:var(--surface)}
+.mini-btn svg{width:13px;height:13px}
+.conn-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.conn-item:hover{border-color:var(--matcha)}
+.conn-head{display:flex;align-items:center;gap:10px}
+.conn-title{font-size:15px;font-weight:600;color:var(--carob)}
+.conn-count{font-size:11.5px;color:var(--text-muted);margin-left:auto}
+.conn-links{margin-top:10px;border-top:1px solid var(--border-light);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.conn-link{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text)}
+.conn-link b{color:var(--carob);font-weight:600}
+.conn-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--matcha)}
+.canon-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+.canon-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.canon-stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:4px}
+.canon-stat-value{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--carob)}
+.canon-list .ent-row{margin-bottom:6px}
+.tags-box{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);min-height:40px}
+.tg{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:var(--matcha);color:var(--surface);border-radius:10px;font-size:11.5px;font-weight:500}
+.tg button{background:none;border:none;color:var(--surface);cursor:pointer;padding:0;line-height:1;opacity:.8;display:flex}
+.tg button:hover{opacity:1}
+.tags-box input{border:none;outline:none;background:transparent;flex:1;min-width:110px;font-size:13px;padding:3px;font-family:'Inter',sans-serif;color:var(--text)}
+.lk-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.lk{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:12.5px;color:var(--carob)}
+.lk button{background:none;border:none;color:var(--text-muted);cursor:pointer;padding:0;display:flex}
+.lk button:hover{color:var(--danger)}
+.lk button svg{width:11px;height:11px}
+.cf-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;margin-bottom:6px}
+.cf-row input{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:12.5px;color:var(--text);outline:none;font-family:'Inter',sans-serif}
+.cf-row input:focus{border-color:var(--matcha)}
+.cf-x{border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--danger);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cf-x:hover{background:var(--danger);color:var(--surface)}
+.cf-x svg{width:12px;height:12px}
+.cat-other-input{display:none;margin-top:6px}
+.cat-other-input.open{display:block}
+.form-hint{font-size:11px;color:var(--text-muted)}
+.lore-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--carob);color:var(--surface);padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:0 12px 32px rgba(58,51,40,.3);z-index:3000}
+@media(max-width:1024px){.lib-layout{grid-template-columns:1fr}.cat-panel{order:-1}.canon-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.lore-main{margin-left:0}.lore-topbar,.lore-head{padding-left:16px;padding-right:16px}.lore-body{padding:16px}.lore-head h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <svg class="logo-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <span class="logo-text">NARRA</span>
+    </div>
+    <div class="nav-section">
+        <a href="index.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Главная</a>
+        <a href="projects.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Проекты</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Мир</div>
+        <a href="character.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Персонажи</a>
+        <a href="matrix.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>Матрица</a>
+        <a href="lore.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Лор</a>
+        <a href="locations.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Мир</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">История</div>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('События')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>События</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Арт и референсы')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Арт и референсы</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Система</div>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Настройки')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Помощь')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Помощь</a>
+    </div>
+    <div class="sidebar-template">
+        <div class="template-label">Новый шаблон</div>
+        <div class="template-title">для построения миров</div>
+        <div class="template-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </div>
+</aside>
+<script>
+(function(){
+    var page=location.pathname.split('/').pop()||'index.html';
+    if(page==='project.html')page='projects.html';
+    var links=document.querySelectorAll('.sidebar .nav-link');
+    for(var i=0;i<links.length;i++){
+        var href=links[i].getAttribute('href')||'';
+        links[i].classList.toggle('active',href===page);
+    }
+})();
+</script>
+
+<div class="lore-main">
+    <div class="lore-topbar">
+        <div class="top-row">
+            <div class="breadcrumbs">
+                <a href="index.html">Проекты</a><span class="sep">›</span>
+                <a href="index.html">Безымянный мир</a><span class="sep">›</span>
+                <span class="current">Лор</span>
+            </div>
+            <div class="top-actions">
+                <button class="icon-btn" title="Поиск" data-ns-open="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+                <button class="icon-btn" title="Экспорт лора" onclick="exportLore()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                <button class="icon-btn" title="Импорт лора" onclick="document.getElementById('loreImportFile').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+                <input type="file" id="loreImportFile" accept=".json" style="display:none" onchange="importLore(event)">
+                <div class="avatar-btn">АМ</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lore-head">
+        <h1>Лор</h1>
+        <p>База знаний о вашем мире. Создавайте записи о культуре, магии и истории, связывайте их с персонажами и локациями.</p>
+        <div class="lore-tabs" id="loreTabs">
+            <button class="lore-tab active" data-mode="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Библиотека</button>
+            <button class="lore-tab" data-mode="timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Хронология</button>
+            <button class="lore-tab" data-mode="connections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>Связи</button>
+            <button class="lore-tab" data-mode="canon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Канон</button>
+        </div>
+    </div>
+
+    <div class="lore-body">
+        <section id="mode-library" class="lore-mode active">
+            <div class="lib-layout">
+                <aside class="cat-panel">
+                    <div class="cat-head"><h3>Категории</h3><button class="mini-btn" title="Добавить категорию" onclick="openCategoryModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>
+                    <div id="catList"></div>
+                </aside>
+                <div>
+                    <div class="ent-toolbar">
+                        <div class="ent-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="loreSearch" placeholder="Поиск по записям..."></div>
+                        <div class="view-toggle">
+                            <button class="view-btn active" data-view="grid" title="Сетка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+                            <button class="view-btn" data-view="list" title="Список"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+                        </div>
+                        <button class="btn btn-primary" onclick="openEntryModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Добавить запись</button>
+                    </div>
+                    <div id="entriesBox"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mode-timeline" class="lore-mode">
+            <div class="tl-wrap">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:10px">
+                    <h2 style="font-size:22px">Хронология мира</h2>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn btn-secondary" onclick="openEraModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Создать эпоху</button>
+                        <button class="btn btn-primary" onclick="openEventModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Добавить событие</button>
+                    </div>
+                </div>
+                <div id="timelineBox"></div>
+            </div>
+        </section>
+
+        <section id="mode-connections" class="lore-mode">
+            <h2 style="font-size:22px;margin-bottom:14px">Связи между сущностями</h2>
+            <div id="connBox" class="tl-wrap"></div>
+        </section>
+
+        <section id="mode-canon" class="lore-mode">
+            <h2 style="font-size:22px;margin-bottom:14px">Контроль канона</h2>
+            <div id="canonBox"></div>
+        </section>
+    </div>
+</div>
+
+<!-- МОДАЛКА ЗАПИСИ -->
+<div class="modal-overlay" id="entryModal">
+    <div class="modal" style="max-width:680px">
+        <div class="modal-header"><h2 id="entryModalTitle">Новая запись</h2><button class="panel-close" onclick="closeModal('entryModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-row">
+                <div class="form-field"><label>Название</label><input class="field-input" id="entryName" placeholder="Например: Королевство Элдория"></div>
+                <div class="form-field"><label>Категория</label>
+                    <select class="field-input" id="entryCategory" onchange="onEntryCatChange()"></select>
+                    <input class="field-input cat-other-input" id="entryCatOther" placeholder="Название новой категории">
+                </div>
+            </div>
+            <div class="form-field"><label>Краткое описание</label><input class="field-input" id="entryDesc" placeholder="Одно-два предложения о сути записи"></div>
+            <div class="form-field"><label>Основное содержание</label><textarea class="field-input" id="entryContent" style="min-height:110px;resize:vertical" placeholder="Подробное описание..."></textarea></div>
+            <div class="form-row">
+                <div class="form-field"><label>Статус канона</label>
+                    <select class="field-input" id="entryCanon">
+                        <option value="canon">Канон</option>
+                        <option value="draft">Черновик</option>
+                        <option value="alt">Альтернативная версия</option>
+                        <option value="review">На проверке</option>
+                        <option value="contradiction">Противоречие</option>
+                    </select>
+                </div>
+                <div class="form-field"><label>Источник</label><input class="field-input" id="entrySource" placeholder="Откуда взята информация"></div>
+            </div>
+            <div class="form-field"><label>Теги</label><div class="tags-box" id="tagsBox"></div></div>
+            <div class="form-field"><label>Связанные сущности</label>
+                <div class="lk-row" id="linksRow"></div>
+                <div><button class="btn btn-secondary" style="padding:7px 14px;font-size:12px" onclick="openLinkModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Добавить связь</button></div>
+            </div>
+            <div class="form-field"><label>Пользовательские поля</label>
+                <div id="fieldsBox"></div>
+                <div><button class="btn btn-secondary" style="padding:7px 14px;font-size:12px" onclick="addCustomField()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Добавить поле</button></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-danger" id="entryDeleteBtn" style="display:none;margin-right:auto" onclick="deleteEntry()">Удалить</button>
+            <button class="btn btn-secondary" onclick="closeModal('entryModal')">Отмена</button>
+            <button class="btn btn-primary" onclick="saveEntry()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА КАТЕГОРИИ -->
+<div class="modal-overlay" id="categoryModal">
+    <div class="modal" style="max-width:460px">
+        <div class="modal-header"><h2>Новая категория</h2><button class="panel-close" onclick="closeModal('categoryModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Название категории</label><input class="field-input" id="catName" placeholder="Например: Религии и культы"></div>
+            <div class="form-row">
+                <div class="form-field"><label>Иконка (буква)</label>
+                    <select class="field-input" id="catIcon">
+                        <option>А</option><option>Б</option><option>В</option><option>Г</option><option>Д</option><option>Е</option><option>Ж</option><option>З</option><option>И</option><option>К</option><option>Л</option><option>М</option><option>Н</option><option>О</option><option>П</option><option>Р</option><option>С</option><option>Т</option><option>У</option><option>Ф</option><option>Х</option><option>Ц</option><option>Ч</option><option>Ш</option><option>Э</option><option>Ю</option><option>Я</option>
+                    </select>
+                </div>
+                <div class="form-field"><label>Цвет</label>
+                    <select class="field-input" id="catColor">
+                        <option value="#809671">Matcha</option>
+                        <option value="#D2AB80">Chai</option>
+                        <option value="#B3B792">Pistache</option>
+                        <option value="#725C3A">Carob</option>
+                        <option value="#A87B5C">Терракот</option>
+                        <option value="#8A9E7C">Олива</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('categoryModal')">Отмена</button><button class="btn btn-primary" onclick="saveCategory()">Создать</button></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА СВЯЗИ -->
+<div class="modal-overlay" id="linkModal">
+    <div class="modal" style="max-width:460px">
+        <div class="modal-header"><h2>Добавить связь</h2><button class="panel-close" onclick="closeModal('linkModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Тип сущности</label>
+                <select class="field-input" id="linkType" onchange="buildLinkOptions()">
+                    <option value="character">Персонаж</option>
+                    <option value="location">Локация</option>
+                    <option value="lore">Запись лора</option>
+                </select>
+            </div>
+            <div class="form-field"><label>Выберите сущность</label><select class="field-input" id="linkEntity"></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('linkModal')">Отмена</button><button class="btn btn-primary" onclick="addLink()">Добавить</button></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА ЭПОХИ -->
+<div class="modal-overlay" id="eraModal">
+    <div class="modal" style="max-width:460px">
+        <div class="modal-header"><h2 id="eraModalTitle">Новая эпоха</h2><button class="panel-close" onclick="closeModal('eraModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Название эпохи</label><input class="field-input" id="eraName" placeholder="Например: Эпоха Пепла"></div>
+            <div class="form-row">
+                <div class="form-field"><label>Начало</label><input class="field-input" id="eraStart" placeholder="-3500"></div>
+                <div class="form-field"><label>Конец</label><input class="field-input" id="eraEnd" placeholder="-1200"></div>
+            </div>
+            <div class="form-field"><label>Описание</label><textarea class="field-input" id="eraDesc" style="min-height:80px;resize:vertical" placeholder="Что характеризует эту эпоху..."></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('eraModal')">Отмена</button><button class="btn btn-primary" onclick="saveEra()">Сохранить</button></div>
+    </div>
+</div>
+
+<!-- МОДАЛКА СОБЫТИЯ -->
+<div class="modal-overlay" id="eventModal">
+    <div class="modal" style="max-width:460px">
+        <div class="modal-header"><h2 id="eventModalTitle">Историческое событие</h2><button class="panel-close" onclick="closeModal('eventModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Название события</label><input class="field-input" id="eventName" placeholder="Падение Серебряной Башни"></div>
+            <div class="form-row">
+                <div class="form-field"><label>Дата</label><input class="field-input" id="eventDate" placeholder="Точная или приблизительная"></div>
+                <div class="form-field"><label>Эпоха</label><select class="field-input" id="eventEra"></select></div>
+            </div>
+            <div class="form-field"><label>Описание</label><textarea class="field-input" id="eventDesc" style="min-height:80px;resize:vertical" placeholder="Что произошло..."></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('eventModal')">Отмена</button><button class="btn btn-primary" onclick="saveEvent()">Сохранить</button></div>
+    </div>
+</div>
+
+<script>
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showComingSoon(n){alert('Раздел «'+n+'» находится в разработке.');}
+var SVG={
+ xs:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+ trash:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+ edit:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+ plus:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+ net:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>'
+};
+
+var DEFAULT_CATEGORIES=[
+ {id:1,name:'История и хронология',icon:'И',color:'#809671'},
+ {id:2,name:'Мифология и происхождение',icon:'М',color:'#D2AB80'},
+ {id:3,name:'Культура и общество',icon:'К',color:'#B3B792'},
+ {id:4,name:'Политика и организации',icon:'П',color:'#725C3A'},
+ {id:5,name:'Магия и сверхъестественное',icon:'С',color:'#809671'},
+ {id:6,name:'Артефакты и предметы',icon:'А',color:'#D2AB80'},
+ {id:7,name:'Флора, фауна и существа',icon:'Ф',color:'#B3B792'},
+ {id:8,name:'Языки и письменность',icon:'Я',color:'#725C3A'},
+ {id:9,name:'Тайны и неизвестное',icon:'Т',color:'#809671'},
+ {id:10,name:'Документы внутри мира',icon:'Д',color:'#D2AB80'},
+ {id:11,name:'Нарративные факты',icon:'Н',color:'#B3B792'},
+ {id:12,name:'Конфликты и противоречия',icon:'О',color:'#725C3A'},
+ {id:13,name:'Идеи и черновики',icon:'Ч',color:'#809671'}
+];
+var CANON_LABELS={canon:'Канон',draft:'Черновик',alt:'Альт. версия',review:'На проверке',contradiction:'Противоречие'};
+var CANON_ORDER=['canon','draft','alt','review','contradiction'];
+var PALETTE=['#809671','#D2AB80','#B3B792','#725C3A','#A87B5C','#8A9E7C'];
+
+function loadState(){
+ var d={};try{d=JSON.parse(localStorage.getItem('narraLoreData')||'{}');}catch(e){}
+ return {
+  entries:Array.isArray(d.entries)?d.entries:[],
+  eras:Array.isArray(d.eras)?d.eras:[],
+  events:Array.isArray(d.events)?d.events:[],
+  categories:(Array.isArray(d.categories)&&d.categories.length)?d.categories:JSON.parse(JSON.stringify(DEFAULT_CATEGORIES))
+ };
+}
+var S=loadState();
+function persist(){try{localStorage.setItem('narraLoreData',JSON.stringify(S));}catch(e){alert('Не удалось сохранить: хранилище переполнено.');}}
+function fmtDate(){return new Date().toLocaleDateString('ru-RU');}
+var toastTimer=null;
+function toast(msg){var old=document.querySelector('.lore-toast');if(old)old.remove();var t=document.createElement('div');t.className='lore-toast';t.textContent=msg;document.body.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.remove();},3200);}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+
+var currentMode='library',currentCat=null,currentView='grid',searchQ='';
+var editingEntryId=null,editingTags=[],editingLinks=[],editingFields=[];
+var editingEraId=null,editingEventId=null;
+
+document.querySelectorAll('.lore-tab').forEach(function(b){b.addEventListener('click',function(){switchMode(b.getAttribute('data-mode'));});});
+document.querySelectorAll('.view-btn').forEach(function(b){b.addEventListener('click',function(){
+ currentView=b.getAttribute('data-view');
+ document.querySelectorAll('.view-btn').forEach(function(x){x.classList.toggle('active',x===b);});
+ renderEntries();
+});});
+document.getElementById('loreSearch').addEventListener('input',function(){searchQ=this.value;renderEntries();});
+document.querySelectorAll('.modal-overlay').forEach(function(ov){ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('active');});});
+
+function switchMode(mode){
+ currentMode=mode;
+ document.querySelectorAll('.lore-tab').forEach(function(t){t.classList.toggle('active',t.getAttribute('data-mode')===mode);});
+ document.querySelectorAll('.lore-mode').forEach(function(s){s.classList.remove('active');});
+ document.getElementById('mode-'+mode).classList.add('active');
+ if(mode==='library')renderLibrary();
+ else if(mode==='timeline')renderTimeline();
+ else if(mode==='connections')renderConnections();
+ else if(mode==='canon')renderCanon();
+}
+function renderLibrary(){renderCats();renderEntries();}
+
+function catById(id){for(var i=0;i<S.categories.length;i++)if(S.categories[i].id===id)return S.categories[i];return null;}
+function catOf(e){return e&&e.catId!=null?catById(e.catId):null;}
+function entryById(id){for(var i=0;i<S.entries.length;i++)if(S.entries[i].id===id)return S.entries[i];return null;}
+function eraById(id){for(var i=0;i<S.eras.length;i++)if(S.eras[i].id===id)return S.eras[i];return null;}
+function eventById(id){for(var i=0;i<S.events.length;i++)if(S.events[i].id===id)return S.events[i];return null;}
+
+function renderCats(){
+ var h='<div class="cat-item'+(currentCat==null?' active':'')+'" onclick="selectCat(null)"><div class="cat-ic" style="background:var(--almond);color:var(--carob)">В</div><div class="cat-name">Все записи</div><div class="cat-count">'+S.entries.length+'</div></div>';
+ S.categories.forEach(function(c){
+  var n=S.entries.filter(function(e){return e.catId===c.id;}).length;
+  h+='<div class="cat-item'+(currentCat===c.id?' active':'')+'" onclick="selectCat('+c.id+')">'+
+     '<div class="cat-ic" style="background:'+c.color+'22;color:'+c.color+'">'+esc(c.icon)+'</div>'+
+     '<div class="cat-name">'+esc(c.name)+'</div><div class="cat-count">'+n+'</div>'+
+     '<button class="cat-del" title="Удалить категорию" onclick="event.stopPropagation();deleteCategory('+c.id+')">'+SVG.trash+'</button></div>';
+ });
+ document.getElementById('catList').innerHTML=h;
+}
+function selectCat(id){currentCat=id;renderCats();renderEntries();}
+function deleteCategory(id){
+ var c=catById(id);if(!c)return;
+ var n=S.entries.filter(function(e){return e.catId===id;}).length;
+ if(!confirm('Удалить категорию «'+c.name+'»?'+(n?' Записей в ней: '+n+' (останутся без категории).':'')))return;
+ S.categories=S.categories.filter(function(x){return x.id!==id;});
+ S.entries.forEach(function(e){if(e.catId===id)e.catId=null;});
+ if(currentCat===id)currentCat=null;
+ persist();renderLibrary();toast('Категория удалена');
+}
+
+function emptyHTML(t,p,fn,btn){
+ return '<div class="empty-block"><div class="empty-ic">'+SVG.book+'</div><h3>'+esc(t)+'</h3><p>'+esc(p)+'</p><div class="empty-actions"><button class="btn btn-primary" onclick="'+fn+'">'+SVG.plus+esc(btn)+'</button></div></div>';
+}
+function filteredEntries(){
+ var list=currentCat==null?S.entries:S.entries.filter(function(e){return e.catId===currentCat;});
+ if(searchQ){var qq=searchQ.toLowerCase();
+  list=list.filter(function(e){
+   return (e.title||'').toLowerCase().indexOf(qq)!==-1||(e.desc||'').toLowerCase().indexOf(qq)!==-1||(e.content||'').toLowerCase().indexOf(qq)!==-1||((e.tags||[]).some(function(t){return String(t).toLowerCase().indexOf(qq)!==-1;}));
+  });
+ }
+ return list;
+}
+function entCardHTML(e){
+ var c=catOf(e);var col=c?c.color:'#8A8275';
+ var ic=e.icon||(e.title||'?').charAt(0).toUpperCase();
+ var cl='lg-'+(CANON_LABELS[e.canon]?e.canon:'canon');
+ var tags=(e.tags&&e.tags.length)?e.tags.length+' тегов':'без тегов';
+ return '<div class="ent-card" onclick="openEntryModal('+e.id+')">'+
+  '<div class="ent-card-head" style="background:linear-gradient(135deg,'+col+'22,'+col+'0a)"><div class="ent-card-ic" style="color:'+col+'">'+esc(ic)+'</div><span class="canon-badge '+cl+'">'+(CANON_LABELS[e.canon]||'Канон')+'</span></div>'+
+  '<div class="ent-card-body"><div class="ent-cat" style="color:'+col+'">'+(c?esc(c.name):'Без категории')+'</div>'+
+  '<div class="ent-title">'+esc(e.title)+'</div><div class="ent-desc">'+esc(e.desc||'')+'</div>'+
+  '<div class="ent-foot"><span>'+esc(e.updated||'')+'</span><span>'+tags+'</span></div></div></div>';
+}
+function entRowHTML(e){
+ var c=catOf(e);var col=c?c.color:'#8A8275';
+ var cl='lg-'+(CANON_LABELS[e.canon]?e.canon:'canon');
+ return '<div class="ent-row" onclick="openEntryModal('+e.id+')">'+
+  '<div class="ent-row-ic" style="background:'+col+'22;color:'+col+'">'+esc(e.icon||(e.title||'?').charAt(0).toUpperCase())+'</div>'+
+  '<div class="ent-row-info"><div class="ent-row-title">'+esc(e.title)+'</div><div class="ent-row-meta">'+(c?esc(c.name):'Без категории')+' · '+esc(e.updated||'')+'</div></div>'+
+  '<span class="canon-badge '+cl+'">'+(CANON_LABELS[e.canon]||'Канон')+'</span></div>';
+}
+function renderEntries(){
+ var box=document.getElementById('entriesBox');
+ var list=filteredEntries();
+ if(S.entries.length===0){box.innerHTML=emptyHTML('Начните собирать лор вашего мира','Создайте первую запись о государстве, магии, существе или чём угодно, что формирует ваш мир.','openEntryModal()','Создать первую запись');return;}
+ if(list.length===0){box.innerHTML=emptyHTML(searchQ?'Ничего не найдено':'В этой категории пока пусто',searchQ?'Попробуйте изменить запрос.':'Добавьте запись, чтобы начать наполнять категорию знаниями.','openEntryModal()','Создать запись');return;}
+ var h='';
+ if(currentView==='grid'){h='<div class="ent-grid">';list.forEach(function(e){h+=entCardHTML(e);});h+='</div>';}
+ else{h='<div class="ent-list">';list.forEach(function(e){h+=entRowHTML(e);});h+='</div>';}
+ box.innerHTML=h;
+}
+
+/* ===== ЗАПИСИ ===== */
+function catOptionsHTML(selectedId){
+ var h='<option value="">Без категории</option>';
+ S.categories.forEach(function(c){h+='<option value="'+c.id+'"'+(selectedId===c.id?' selected':'')+'>'+esc(c.name)+'</option>';});
+ h+='<option value="__other__">Другое…</option>';
+ return h;
+}
+function onEntryCatChange(){
+ var sel=document.getElementById('entryCategory');
+ var other=document.getElementById('entryCatOther');
+ if(sel.value==='__other__'){other.classList.add('open');other.focus();}
+ else other.classList.remove('open');
+}
+function tagsKey(e){
+ if(e.key==='Enter'||e.key===','){e.preventDefault();var v=e.target.value.trim().replace(/,+$/,'');if(v){addTag(v);e.target.value='';}}
+}
+function renderTags(){
+ var h='';
+ editingTags.forEach(function(t,i){h+='<span class="tg">'+esc(t)+'<button title="Удалить тег" onclick="removeTag('+i+')">'+SVG.xs+'</button></span>';});
+ document.getElementById('tagsBox').innerHTML=h+'<input placeholder="Введите тег и нажмите Enter">';
+ document.querySelector('#tagsBox input').addEventListener('keydown',tagsKey);
+}
+function addTag(t){if(editingTags.indexOf(t)===-1){editingTags.push(t);renderTags();}}
+function removeTag(i){editingTags.splice(i,1);renderTags();}
+
+function entityInfo(l){
+ var typeLabel={character:'Персонаж',location:'Локация',lore:'Лор'}[l.type]||l.type;
+ var name='?';
+ if(l.type==='character'){
+  var chs=[];try{chs=JSON.parse(localStorage.getItem('narraCharacters')||'[]');}catch(e){}
+  var mc=[];try{mc=JSON.parse(localStorage.getItem('matrixCharacters')||'[]');}catch(e){}
+  for(var i=0;i<chs.length;i++)if(String(chs[i].id)===String(l.id)){name=chs[i].name||'?';break;}
+  if(name==='?')for(var j=0;j<mc.length;j++)if(String(mc[j].id)===String(l.id)){name=mc[j].name||'?';break;}
+ }else if(l.type==='location'){
+  var ws=null;try{ws=JSON.parse(localStorage.getItem('narraWorldState')||'null');}catch(e){}
+  if(ws&&ws.maps)ws.maps.forEach(function(mp){(mp.locations||[]).forEach(function(lo){if(String(lo.id)===String(l.id))name=lo.name||'?';});});
+ }else{
+  var e2=entryById(l.id);if(e2)name=e2.title;
+ }
+ return {name:name,type:typeLabel};
+}
+function renderLinks(){
+ var h='';
+ editingLinks.forEach(function(l,i){
+  var info=entityInfo(l);
+  h+='<span class="lk"><span class="conn-type">'+info.type+'</span><b>'+esc(info.name)+'</b><button title="Убрать связь" onclick="removeLink('+i+')">'+SVG.xs+'</button></span>';
+ });
+ if(!editingLinks.length)h='<span class="form-hint">Пока нет связей.</span>';
+ document.getElementById('linksRow').innerHTML=h;
+}
+function removeLink(i){editingLinks.splice(i,1);renderLinks();}
+function openLinkModal(){
+ document.getElementById('linkType').value='character';
+ buildLinkOptions();
+ document.getElementById('linkModal').classList.add('active');
+}
+function buildLinkOptions(){
+ var t=document.getElementById('linkType').value,sel=document.getElementById('linkEntity'),h='';
+ if(t==='character'){
+  var chs=[];try{chs=JSON.parse(localStorage.getItem('narraCharacters')||'[]');}catch(e){}
+  if(!chs.length){try{chs=JSON.parse(localStorage.getItem('matrixCharacters')||'[]');}catch(e){}}
+  chs.forEach(function(c){if(c&&c.id)h+='<option value="'+esc(String(c.id))+'">'+esc(c.name||'Без имени')+'</option>';});
+  if(!h)h='<option value="">Нет доступных персонажей</option>';
+ }else if(t==='location'){
+  var ws=null;try{ws=JSON.parse(localStorage.getItem('narraWorldState')||'null');}catch(e){}
+  var any=false;
+  if(ws&&ws.maps)ws.maps.forEach(function(mp){(mp.locations||[]).forEach(function(lo){any=true;h+='<option value="'+esc(String(lo.id))+'">'+esc(lo.name||'Без названия')+'</option>';});});
+  if(!any)h='<option value="">Нет доступных локаций</option>';
+ }else{
+  var any2=false;
+  S.entries.forEach(function(e){if(e.id!==editingEntryId){any2=true;h+='<option value="'+e.id+'">'+esc(e.title)+'</option>';}});
+  if(!any2)h='<option value="">Нет других записей</option>';
+ }
+ sel.innerHTML=h;
+}
+function addLink(){
+ var t=document.getElementById('linkType').value,v=document.getElementById('linkEntity').value;
+ if(!v){alert('Сначала выберите сущность из списка.');return;}
+ var val=(t==='lore')?parseInt(v,10):v;
+ var dup=editingLinks.some(function(l){return l.type===t&&String(l.id)===String(val);});
+ if(!dup)editingLinks.push({type:t,id:val});
+ renderLinks();closeModal('linkModal');
+}
+
+function renderFields(){
+ var h='';
+ editingFields.forEach(function(f,i){
+  h+='<div class="cf-row"><input placeholder="Название поля" value="'+esc(f.name)+'" oninput="editingFields['+i+'].name=this.value"><input placeholder="Значение" value="'+esc(f.value)+'" oninput="editingFields['+i+'].value=this.value"><button class="cf-x" title="Удалить поле" onclick="removeField('+i+')">'+SVG.xs+'</button></div>';
+ });
+ if(!editingFields.length)h='<div class="form-hint" style="margin-bottom:6px">Добавьте свои поля — например, «Правитель» или «Столица».</div>';
+ document.getElementById('fieldsBox').innerHTML=h;
+}
+function addCustomField(){editingFields.push({name:'',value:''});renderFields();}
+function removeField(i){editingFields.splice(i,1);renderFields();}
+
+function openEntryModal(id){
+ editingEntryId=id||null;
+ var e=id?entryById(id):null;
+ document.getElementById('entryModalTitle').textContent=e?'Редактировать запись':'Новая запись';
+ document.getElementById('entryName').value=e?(e.title||''):'';
+ var sel=document.getElementById('entryCategory');
+ sel.innerHTML=catOptionsHTML(e?e.catId:null);
+ if(e&&e.catId!=null&&!catById(e.catId))sel.insertAdjacentHTML('afterbegin','<option value="'+e.catId+'" selected>Категория удалена</option>');
+ document.getElementById('entryCatOther').classList.remove('open');
+ document.getElementById('entryCatOther').value='';
+ document.getElementById('entryDesc').value=e?(e.desc||''):'';
+ document.getElementById('entryContent').value=e?(e.content||''):'';
+ document.getElementById('entryCanon').value=(e&&CANON_LABELS[e.canon])?e.canon:'canon';
+ document.getElementById('entrySource').value=e?(e.source||''):'';
+ editingTags=(e&&e.tags?e.tags:[]).slice();
+ editingLinks=(e&&e.links?e.links:[]).slice();
+ editingFields=(e&&e.fields?e.fields:[]).map(function(f){return {name:f.name||'',value:f.value||''};});
+ renderTags();renderLinks();renderFields();
+ document.getElementById('entryDeleteBtn').style.display=e?'inline-flex':'none';
+ document.getElementById('entryModal').classList.add('active');
+ setTimeout(function(){document.getElementById('entryName').focus();},60);
+}
+function saveEntry(){
+ var title=document.getElementById('entryName').value.trim();
+ if(!title){alert('Введите название записи.');return;}
+ var sel=document.getElementById('entryCategory');
+ var catId=null;
+ if(sel.value==='__other__'){
+  var n=document.getElementById('entryCatOther').value.trim();
+  if(!n){alert('Введите название новой категории или выберите существующую.');return;}
+  var ex=null;
+  for(var i=0;i<S.categories.length;i++)if(S.categories[i].name.toLowerCase()===n.toLowerCase())ex=S.categories[i];
+  if(!ex)S.categories.push({id:Date.now(),name:n,icon:n.charAt(0).toUpperCase(),color:PALETTE[S.categories.length%PALETTE.length]});
+  catId=(ex?ex.id:S.categories[S.categories.length-1].id);
+ }else if(sel.value!==''){catId=parseInt(sel.value,10);if(isNaN(catId))catId=sel.value;}
+ var canon=document.getElementById('entryCanon').value;
+ var now=fmtDate();
+ var data={title:title,catId:catId,
+  desc:document.getElementById('entryDesc').value.trim(),
+  content:document.getElementById('entryContent').value.trim(),
+  canon:canon,source:document.getElementById('entrySource').value.trim(),
+  tags:editingTags.slice(),links:editingLinks.slice(),fields:editingFields.slice(),
+  icon:title.charAt(0).toUpperCase(),updated:now};
+ if(editingEntryId){
+  var e=entryById(editingEntryId);
+  if(e){for(var k in data)e[k]=data[k];}
+ }else{
+  data.id=Date.now();S.entries.push(data);
+ }
+ persist();closeModal('entryModal');
+ renderLibrary();renderConnections();renderCanon();
+ toast(editingEntryId?'Запись обновлена':'Запись добавлена');
+}
+function deleteEntry(){
+ if(!editingEntryId)return;
+ var e=entryById(editingEntryId);if(!e)return;
+ if(!confirm('Удалить запись «'+e.title+'»?'))return;
+ S.entries=S.entries.filter(function(x){return x.id!==editingEntryId;});
+ S.entries.forEach(function(x){if(x.links)x.links=x.links.filter(function(l){return !(l.type==='lore'&&String(l.id)===String(editingEntryId));});});
+ persist();closeModal('entryModal');
+ renderLibrary();renderConnections();renderCanon();
+ toast('Запись удалена');
+}
+function openCategoryModal(){
+ document.getElementById('catName').value='';
+ document.getElementById('catIcon').value='К';
+ document.getElementById('catColor').value=PALETTE[S.categories.length%PALETTE.length];
+ document.getElementById('categoryModal').classList.add('active');
+ setTimeout(function(){document.getElementById('catName').focus();},60);
+}
+function saveCategory(){
+ var n=document.getElementById('catName').value.trim();
+ if(!n){alert('Введите название категории.');return;}
+ S.categories.push({id:Date.now(),name:n,icon:document.getElementById('catIcon').value||n.charAt(0).toUpperCase(),color:document.getElementById('catColor').value});
+ persist();closeModal('categoryModal');renderLibrary();toast('Категория добавлена');
+}
+
+/* ===== ХРОНОЛОГИЯ ===== */
+function renderTimeline(){
+ var box=document.getElementById('timelineBox');
+ if(!S.eras.length&&!S.events.length){
+  box.innerHTML='<div class="empty-block" style="margin-top:14px"><div class="empty-ic">'+SVG.clock+'</div><h3>Постройте историю вашего мира</h3><p>Создавайте эпохи и размещайте на них ключевые события.</p><div class="empty-actions"><button class="btn btn-secondary" onclick="openEraModal()">'+SVG.plus+'Создать эпоху</button><button class="btn btn-primary" onclick="openEventModal()">'+SVG.plus+'Добавить событие</button></div></div>';
+  return;
+ }
+ var h='';
+ if(S.eras.length){
+  h+='<div class="tl-section">Эпохи</div>';
+  S.eras.forEach(function(e){
+   h+='<div class="tl-item"><div class="tl-info"><h4>'+esc(e.name)+'</h4><div class="tl-meta">'+esc(e.start||'?')+' — '+esc(e.end||'?')+'</div>'+(e.desc?'<p>'+esc(e.desc)+'</p>':'')+'</div>'+
+      '<div class="tl-acts"><button class="mini-btn" title="Редактировать" onclick="openEraModal('+e.id+')">'+SVG.edit+'</button><button class="mini-btn danger" title="Удалить" onclick="deleteEra('+e.id+')">'+SVG.trash+'</button></div></div>';
+  });
+ }
+ if(S.events.length){
+  h+='<div class="tl-section">События</div>';
+  S.events.forEach(function(ev){
+   h+='<div class="tl-item"><div class="tl-info"><h4>'+esc(ev.name)+'</h4><div class="tl-meta">'+esc(ev.date||'Дата неизвестна')+(ev.era?' · '+esc(ev.era):'')+'</div>'+(ev.desc?'<p>'+esc(ev.desc)+'</p>':'')+'</div>'+
+      '<div class="tl-acts"><button class="mini-btn" title="Редактировать" onclick="openEventModal('+ev.id+')">'+SVG.edit+'</button><button class="mini-btn danger" title="Удалить" onclick="deleteEvent('+ev.id+')">'+SVG.trash+'</button></div></div>';
+  });
+ }
+ box.innerHTML=h;
+}
+function eraOptionsHTML(cur){
+ var h='<option value="">Без эпохи</option>';
+ S.eras.forEach(function(e){h+='<option value="'+esc(e.name)+'"'+(cur===e.name?' selected':'')+'>'+esc(e.name)+'</option>';});
+ h+='<option value="__other__">Другое…</option>';
+ return h;
+}
+function openEraModal(id){
+ editingEraId=id||null;
+ var e=id?eraById(id):null;
+ document.getElementById('eraModalTitle').textContent=e?'Редактировать эпоху':'Новая эпоха';
+ document.getElementById('eraName').value=e?(e.name||''):'';
+ document.getElementById('eraStart').value=e?(e.start||''):'';
+ document.getElementById('eraEnd').value=e?(e.end||''):'';
+ document.getElementById('eraDesc').value=e?(e.desc||''):'';
+ document.getElementById('eraModal').classList.add('active');
+ setTimeout(function(){document.getElementById('eraName').focus();},60);
+}
+function saveEra(){
+ var n=document.getElementById('eraName').value.trim();
+ if(!n){alert('Введите название эпохи.');return;}
+ var data={name:n,start:document.getElementById('eraStart').value.trim(),end:document.getElementById('eraEnd').value.trim(),desc:document.getElementById('eraDesc').value.trim()};
+ if(editingEraId){var e=eraById(editingEraId);if(e)for(var k in data)e[k]=data[k];}
+ else{data.id=Date.now();S.eras.push(data);}
+ persist();closeModal('eraModal');renderTimeline();toast('Эпоха сохранена');
+}
+function deleteEra(id){
+ var e=eraById(id);if(!e)return;
+ if(!confirm('Удалить эпоху «'+e.name+'»?'))return;
+ S.eras=S.eras.filter(function(x){return x.id!==id;});
+ persist();renderTimeline();toast('Эпоха удалена');
+}
+function openEventModal(id){
+ editingEventId=id||null;
+ var ev=id?eventById(id):null;
+ document.getElementById('eventModalTitle').textContent=ev?'Редактировать событие':'Историческое событие';
+ document.getElementById('eventName').value=ev?(ev.name||''):'';
+ document.getElementById('eventDate').value=ev?(ev.date||''):'';
+ document.getElementById('eventEra').innerHTML=eraOptionsHTML(ev?(ev.era||''):'');
+ document.getElementById('eventDesc').value=ev?(ev.desc||''):'';
+ document.getElementById('eventModal').classList.add('active');
+ setTimeout(function(){document.getElementById('eventName').focus();},60);
+}
+function saveEvent(){
+ var n=document.getElementById('eventName').value.trim();
+ if(!n){alert('Введите название события.');return;}
+ var era=document.getElementById('eventEra').value;
+ if(era==='__other__'){
+  var en=prompt('Название новой эпохи:');
+  if(en&&en.trim()){
+   en=en.trim();
+   var ex=null;for(var i=0;i<S.eras.length;i++)if(S.eras[i].name.toLowerCase()===en.toLowerCase())ex=S.eras[i];
+   if(!ex)S.eras.push({id:Date.now(),name:en,start:'',end:'',desc:''});
+   era=en;
+  }else era='';
+ }
+ var data={name:n,date:document.getElementById('eventDate').value.trim(),era:era,desc:document.getElementById('eventDesc').value.trim()};
+ if(editingEventId){var ev=eventById(editingEventId);if(ev)for(var k in data)ev[k]=data[k];}
+ else{data.id=Date.now();S.events.push(data);}
+ persist();closeModal('eventModal');renderTimeline();toast('Событие сохранено');
+}
+function deleteEvent(id){
+ var ev=eventById(id);if(!ev)return;
+ if(!confirm('Удалить событие «'+ev.name+'»?'))return;
+ S.events=S.events.filter(function(x){return x.id!==id;});
+ persist();renderTimeline();toast('Событие удалено');
+}
+
+/* ===== СВЯЗИ ===== */
+function plural(n){var m=n%10,h=n%100;if(m===1&&h!==11)return 'связь';if(m>=2&&m<=4&&(h<10||h>=20))return 'связи';return 'связей';}
+function renderConnections(){
+ var box=document.getElementById('connBox');
+ if(!S.entries.length){box.innerHTML=emptyHTML('Соедините знания вашего мира','Здесь появятся связи между записями лора, персонажами и локациями.','openEntryModal()','Создать запись');return;}
+ var withLinks=S.entries.filter(function(e){return e.links&&e.links.length;});
+ if(!withLinks.length){
+  box.innerHTML='<div class="empty-block"><div class="empty-ic">'+SVG.net+'</div><h3>Пока нет связей</h3><p>Откройте любую запись и добавьте связи с персонажами, локациями или другими записями.</p><div class="empty-actions"><button class="btn btn-primary" onclick="switchMode(\'library\')">Перейти к записям</button></div></div>';
+  return;
+ }
+ var h='';
+ withLinks.forEach(function(e){
+  var c=catOf(e);var col=c?c.color:'#8A8275';
+  h+='<div class="conn-item" onclick="openEntryModal('+e.id+')"><div class="conn-head">'+
+     '<div class="ent-row-ic" style="background:'+col+'22;color:'+col+'">'+esc(e.icon||(e.title||'?').charAt(0).toUpperCase())+'</div>'+
+     '<div><div class="conn-title">'+esc(e.title)+'</div><div class="conn-type">'+(c?esc(c.name):'Без категории')+'</div></div>'+
+     '<div class="conn-count">'+e.links.length+' '+plural(e.links.length)+'</div></div><div class="conn-links">';
+  e.links.forEach(function(l){var info=entityInfo(l);h+='<div class="conn-link"><span class="conn-type">'+info.type+'</span><b>'+esc(info.name)+'</b></div>';});
+  h+='</div></div>';
+ });
+ box.innerHTML=h;
+}
+
+/* ===== КАНОН ===== */
+function renderCanon(){
+ var box=document.getElementById('canonBox');
+ var stats='';
+ CANON_ORDER.forEach(function(k){
+  var n=S.entries.filter(function(e){return (e.canon||'canon')===k;}).length;
+  stats+='<div class="canon-stat"><div class="canon-stat-label">'+CANON_LABELS[k]+'</div><div class="canon-stat-value">'+n+'</div></div>';
+ });
+ var h='<div class="canon-stats">'+stats+'</div>';
+ if(!S.entries.length){
+  h+='<div class="empty-block"><div class="empty-ic">'+SVG.check+'</div><h3>Контроль канона</h3><p>Создайте записи, чтобы отслеживать их статус: канон, черновик, противоречия.</p><div class="empty-actions"><button class="btn btn-primary" onclick="openEntryModal()">'+SVG.plus+'Создать запись</button></div></div>';
+  box.innerHTML=h;return;
+ }
+ CANON_ORDER.forEach(function(k){
+  var list=S.entries.filter(function(e){return (e.canon||'canon')===k;});
+  if(!list.length)return;
+  h+='<div class="tl-section">'+CANON_LABELS[k]+'</div><div class="canon-list">';
+  list.forEach(function(e){h+=entRowHTML(e);});
+  h+='</div>';
+ });
+ box.innerHTML=h;
+}
+
+/* ===== ЭКСПОРТ / ИМПОРТ ===== */
+function exportLore(){
+ var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+ var url=URL.createObjectURL(blob);var a=document.createElement('a');
+ a.href=url;a.download='narra-lore-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+ toast('Экспорт лора выполнен');
+}
+function importLore(ev){
+ var f=ev.target.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(e){
+  try{
+   var d=JSON.parse(e.target.result);
+   if(!confirm('Загрузить данные лора из файла? Текущие записи будут заменены.')){ev.target.value='';return;}
+   S.entries=Array.isArray(d.entries)?d.entries:[];
+   S.eras=Array.isArray(d.eras)?d.eras:[];
+   S.events=Array.isArray(d.events)?d.events:[];
+   if(Array.isArray(d.categories)&&d.categories.length)S.categories=d.categories;
+   persist();renderLibrary();renderTimeline();renderConnections();renderCanon();
+   toast('Данные лора загружены');
+  }catch(err){alert('Не удалось прочитать файл. Убедитесь, что это экспорт лора Narra.');}
+  ev.target.value='';
+ };
+ r.readAsText(f);
+}
+
+/* ===== СТАРТ ===== */
+renderLibrary();
+(function(){
+ var tab=null;try{tab=localStorage.getItem('narraFocusLoreTab');}catch(e){}
+ if(tab){switchMode(tab);try{localStorage.removeItem('narraFocusLoreTab');}catch(e){}}
+ var fid=null;try{fid=localStorage.getItem('narraFocusLore');}catch(e){}
+ if(fid){
+  var e=entryById(parseInt(fid,10));
+  if(e)openEntryModal(e.id);
+  try{localStorage.removeItem('narraFocusLore');}catch(e2){}
+ }
+})();
+</script>
+<script src="search.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
